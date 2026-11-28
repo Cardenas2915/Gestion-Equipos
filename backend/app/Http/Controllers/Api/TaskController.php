@@ -1,0 +1,95 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Task\IndexTaskRequest;
+use App\Http\Requests\Task\StoreTaskRequest;
+use App\Http\Requests\Task\UpdateTaskRequest;
+use App\Http\Resources\TaskResource;
+use App\Models\Task;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
+
+class TaskController extends Controller
+{
+    /**
+     * GET /api/tasks
+     * Lista tareas paginadas con filtros por estado, prioridad, proyecto y asignado.
+     * El admin ve todas; el member solo las asignadas a él.
+     */
+    public function index(IndexTaskRequest $request): AnonymousResourceCollection
+    {
+        $user = $request->user();
+        $filters = $request->validated();
+
+        $tasks = Task::query()
+            ->with(['project', 'assignee'])   // evita N+1
+            ->withCount('comments')
+
+            // Regla de negocio: el member solo ve sus tareas
+            ->when(! $user->isAdmin(), fn ($q) => $q->where('assigned_to', $user->id))
+
+            // Filtros opcionales (solo se aplican si vienen en la URL)
+            ->when($filters['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
+            ->when($filters['priority'] ?? null, fn ($q, $v) => $q->where('priority', $v))
+            ->when($filters['project_id'] ?? null, fn ($q, $v) => $q->where('project_id', $v))
+            ->when($filters['assigned_to'] ?? null, fn ($q, $v) => $q->where('assigned_to', $v))
+
+            ->latest()
+            ->paginate($filters['per_page'] ?? 10);
+
+        return TaskResource::collection($tasks);
+    }
+
+    /**
+     * POST /api/tasks
+     * Crea una tarea (solo admin). Nace con estado "pendiente".
+     */
+    public function store(StoreTaskRequest $request): JsonResponse
+    {
+        $task = Task::create($request->validated());
+
+        return TaskResource::make($task->load(['project', 'assignee']))
+            ->response()
+            ->setStatusCode(201);
+    }
+
+    /**
+     * GET /api/tasks/{task}
+     * Muestra una tarea. El member solo puede ver las suyas.
+     */
+    public function show(Task $task): TaskResource
+    {
+        Gate::authorize('view', $task);   // 403 si no tiene permiso
+
+        return TaskResource::make($task->load(['project', 'assignee'])->loadCount('comments'));
+    }
+
+    /**
+     * PUT/PATCH /api/tasks/{task}
+     * Edita una tarea. El permiso y los campos permitidos los valida UpdateTaskRequest.
+     */
+    public function update(UpdateTaskRequest $request, Task $task): TaskResource
+    {
+        $task->update($request->validated());
+
+        return TaskResource::make($task->load(['project', 'assignee'])->loadCount('comments'));
+    }
+
+    /**
+     * DELETE /api/tasks/{task}
+     * Elimina la tarea con soft delete (solo admin): se marca deleted_at, no se borra la fila.
+     */
+    public function destroy(Task $task): JsonResponse
+    {
+        Gate::authorize('delete', $task);
+
+        $task->delete();
+
+        return response()->json([
+            'message' => 'Tarea eliminada correctamente.',
+        ]);
+    }
+}

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ProjectController;
+use App\Http\Controllers\Api\TaskController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -34,5 +35,6 @@ Route::middleware('auth:api')->group(function () {
         Route::apiResource('projects', ProjectController::class);
     });
 
-    // Aquí irán las rutas de tareas y comentarios (admin y member)
+    // Tareas: admin y member. Los permisos los controla TaskPolicy.
+    Route::apiResource('tasks', TaskController::class);
 });
