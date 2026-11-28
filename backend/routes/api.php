@@ -1,0 +1,36 @@
+<?php
+
+use App\Http\Controllers\Api\AuthController;
+use Illuminate\Support\Facades\Route;
+
+/*
+| Rutas de la API
+| Todas estas rutas llevan el prefijo /api automáticamente.
+*/
+
+// ── Autenticación ────────────────────────────────────────────
+Route::prefix('auth')->group(function () {
+
+    // Público. throttle:5,1 = máximo 5 intentos por minuto (frena ataques de fuerza bruta)
+    Route::post('login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+
+    // Público: acepta un token vencido para cambiarlo por uno nuevo
+    Route::post('refresh', [AuthController::class, 'refresh']);
+
+    // Requieren un token válido
+    Route::middleware('auth:api')->group(function () {
+        Route::get('me', [AuthController::class, 'me']);
+        Route::post('logout', [AuthController::class, 'logout']);
+    });
+});
+
+// ── Rutas protegidas ─────────────────────────────────────────
+Route::middleware('auth:api')->group(function () {
+
+    // Solo administradores
+    Route::middleware('role:admin')->group(function () {
+        Route::get('admin/ping', fn () => ['message' => 'Hola, administrador.']);
+    });
+
+    // Aquí irán las rutas de tareas y comentarios (admin y member)
+});
