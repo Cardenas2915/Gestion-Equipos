@@ -6,6 +6,8 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -32,6 +34,24 @@ return Application::configure(basePath: dirname(__DIR__))
                 return response()->json([
                     'message' => 'No autenticado. Inicia sesión o envía un token válido.',
                 ], 401);
+            }
+        });
+
+        // 404: el recurso no existe (ej: /api/projects/999)
+        $exceptions->render(function (NotFoundHttpException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json([
+                    'message' => 'El recurso solicitado no existe.',
+                ], 404);
+            }
+        });
+
+        // 403: autenticado pero sin permiso (authorize() devolvió false o una Policy lo negó)
+        $exceptions->render(function (AccessDeniedHttpException $e, Request $request) {
+            if ($request->is('api/*')) {
+                return response()->json([
+                    'message' => 'No tienes permisos para realizar esta acción.',
+                ], 403);
             }
         });
     })->create();

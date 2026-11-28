@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\ProjectController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -29,7 +30,8 @@ Route::middleware('auth:api')->group(function () {
 
     // Solo administradores
     Route::middleware('role:admin')->group(function () {
-        Route::get('admin/ping', fn () => ['message' => 'Hola, administrador.']);
+        // CRUD completo de proyectos: index, store, show, update, destroy
+        Route::apiResource('projects', ProjectController::class);
     });
 
     // Aquí irán las rutas de tareas y comentarios (admin y member)
