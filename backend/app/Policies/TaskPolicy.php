@@ -61,4 +61,12 @@ class TaskPolicy
     {
         return false;
     }
+
+        /**
+     * El member solo cambia de estado las tareas asignadas a él.
+     */
+    public function changeStatus(User $user, Task $task): bool
+    {
+        return $task->assigned_to === $user->id;
+    }
 }

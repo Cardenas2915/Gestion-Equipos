@@ -37,4 +37,7 @@ Route::middleware('auth:api')->group(function () {
 
     // Tareas: admin y member. Los permisos los controla TaskPolicy.
     Route::apiResource('tasks', TaskController::class);
+
+        // Cambio de estado con validación de transiciones
+    Route::patch('tasks/{task}/status', [TaskController::class, 'changeStatus']);
 });

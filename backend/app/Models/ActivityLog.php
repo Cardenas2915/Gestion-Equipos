@@ -10,12 +10,13 @@ class ActivityLog extends Model
     /** La tabla no tiene updated_at: los logs son inmutables. */
     public const UPDATED_AT = null;
 
-    protected $fillable = [
+        protected $fillable = [
         'task_id',
         'user_id',
         'action',
         'old_status',
         'new_status',
+        'created_at',   // ← NUEVO: la hora real del cambio viene del evento
     ];
 
     protected function casts(): array

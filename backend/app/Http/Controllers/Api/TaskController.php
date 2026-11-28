@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Task\IndexTaskRequest;
 use App\Http\Requests\Task\StoreTaskRequest;
 use App\Http\Requests\Task\UpdateTaskRequest;
+use App\Enums\TaskStatus;
+use App\Events\TaskStatusChanged;
+use App\Http\Requests\Task\ChangeTaskStatusRequest;
 use App\Http\Resources\TaskResource;
 use App\Models\Task;
 use Illuminate\Http\JsonResponse;
@@ -91,5 +94,28 @@ class TaskController extends Controller
         return response()->json([
             'message' => 'Tarea eliminada correctamente.',
         ]);
+    }
+
+
+        /**
+     * PATCH /api/tasks/{task}/status
+     * Cambia el estado respetando las transiciones válidas
+     * y dispara el evento TaskStatusChanged.
+     */
+    public function changeStatus(ChangeTaskStatusRequest $request, Task $task): TaskResource
+    {
+        $oldStatus = $task->status;
+        $newStatus = $request->enum('status', TaskStatus::class);
+
+        $task->update([
+            'status' => $newStatus,
+            // completed_at se llena al completar y se limpia si se reabre
+            'completed_at' => $newStatus === TaskStatus::Completada ? now() : null,
+        ]);
+
+        // Avisamos que el estado cambió; los listeners reaccionan (en cola)
+        TaskStatusChanged::dispatch($task, $oldStatus, $newStatus, $request->user());
+
+        return TaskResource::make($task->load(['project', 'assignee'])->loadCount('comments'));
     }
 }
