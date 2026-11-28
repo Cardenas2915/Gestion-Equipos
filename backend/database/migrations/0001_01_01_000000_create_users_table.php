@@ -18,6 +18,7 @@ return new class extends Migration
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->enum('role', ['admin', 'member'])->default('member'); //POR DEFECTO SE DEJA MEMBER, SE PUEDE CAMBIAR A ADMIN          $table->string('avatar')->nullable(); 
+            $table->string('avatar')->nullable(); 
             $table->rememberToken();
             $table->timestamps();
         });
