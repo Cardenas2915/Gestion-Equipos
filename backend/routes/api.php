@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\TaskController;
+use App\Http\Controllers\Api\CommentController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -40,4 +41,8 @@ Route::middleware('auth:api')->group(function () {
 
         // Cambio de estado con validación de transiciones
     Route::patch('tasks/{task}/status', [TaskController::class, 'changeStatus']);
+
+    // Comentarios de una tarea
+    Route::get('tasks/{task}/comments', [CommentController::class, 'index']);
+    Route::post('tasks/{task}/comments', [CommentController::class, 'store']);
 });

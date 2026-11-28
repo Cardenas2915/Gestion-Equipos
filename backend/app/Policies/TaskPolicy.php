@@ -69,4 +69,12 @@ class TaskPolicy
     {
         return $task->assigned_to === $user->id;
     }
+
+    /**
+     * El member solo en las asignadas a él .
+     */
+    public function comment(User $user, Task $task): bool
+    {
+        return $task->assigned_to === $user->id;
+    }
 }

@@ -32,13 +32,15 @@ class Task extends Model
         'priority' => 'media',
     ];
 
-    protected function casts(): array
+        protected function casts(): array
     {
         return [
             'status' => TaskStatus::class,
             'priority' => TaskPriority::class,
             'due_date' => 'date',
             'completed_at' => 'datetime',
+            'project_id' => 'integer',   
+            'assigned_to' => 'integer', 
         ];
     }
 
