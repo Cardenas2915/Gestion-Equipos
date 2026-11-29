@@ -16,9 +16,14 @@ export function getErrorMessage(error: unknown): string {
         if (!error.response) {
             return 'No se pudo conectar con el servidor. Verifica que la API esté encendida.'
         }
-
+        
+        // 429 = el backend bloqueó por demasiados intentos (throttle)
+        if (error.response.status === 429) {
+            return 'Demasiados intentos. Espera un minuto e inténtalo de nuevo.'
+        }
         return error.response.data?.message ?? 'Ocurrió un error inesperado.'
     }
+
 
     return 'Ocurrió un error inesperado.'
 }
