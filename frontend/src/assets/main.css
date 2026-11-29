@@ -1,6 +1,30 @@
-
 /* Carga todas las clases de Tailwind */
 @import "tailwindcss";
 
-/* Dark mode manual: se activa cuando <html> tiene la clase "dark" (lo usaremos en el bonus) */
+/* Dark mode manual: se activa cuando <html> tiene la clase "dark" (bonus) */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Paleta de la marca. Tailwind crea automáticamente las clases:
+ * bg-brand-600, text-brand-700, border-brand-500, ring-brand-500...
+ */
+@theme {
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-300: #93c5fd;
+  --color-brand-400: #60a5fa;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-800: #1e40af;
+  --color-brand-900: #1e3a8a;
+  --color-brand-950: #172554;
+}
+
+/* Estilos base de toda la página */
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-100;
+  }
+}

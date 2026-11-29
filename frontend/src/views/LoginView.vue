@@ -3,7 +3,11 @@ import { reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { getErrorMessage, getValidationErrors } from '@/services/errors'
+import BaseAlert from '@/components/ui/BaseAlert.vue'
+import BaseButton from '@/components/ui/BaseButton.vue'
+import BaseInput from '@/components/ui/BaseInput.vue'
 import type { LoginPayload } from '@/types'
+
 
 type LoginErrors = Partial<Record<keyof LoginPayload, string>> // { email?: string, password?: string }
 
@@ -68,67 +72,83 @@ async function handleSubmit(): Promise<void> {
 </script>
 
 <template>
-  <main class="flex min-h-screen items-center justify-center bg-slate-100 px-4">
-    <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-lg">
-      <h1 class="text-2xl font-bold text-slate-800">Gestión de Equipos</h1>
-      <p class="mt-1 text-sm text-slate-500">Inicia sesión para continuar</p>
-
-      <!-- Error general -->
-      <div
-        v-if="generalError"
-        class="mt-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-        role="alert"
-      >
-        {{ generalError }}
+  <main class="grid min-h-screen lg:grid-cols-2">
+    <!-- ── Panel de marca (solo pantallas grandes) ── -->
+    <section
+      class="relative hidden flex-col justify-between overflow-hidden bg-brand-950 p-12 text-white lg:flex"
+    >
+      <div class="relative z-10 flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600 font-bold">
+          GE
+        </div>
+        <span class="text-lg font-semibold">Gestión de Equipos</span>
       </div>
 
-      <!-- novalidate: desactiva la validación del navegador para usar la nuestra -->
-      <form class="mt-6 space-y-5" novalidate @submit.prevent="handleSubmit">
-        <!-- Correo -->
-        <div>
-          <label for="email" class="mb-1 block text-sm font-medium text-slate-700">Correo</label>
-          <input
-            id="email"
-            v-model="form.email"
-            type="email"
-            autocomplete="email"
-            placeholder="nombre@correo.com"
-            class="w-full rounded-lg border px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500"
-            :class="errors.email ? 'border-red-500' : 'border-slate-300'"
-          />
-          <p v-if="errors.email" class="mt-1 text-sm text-red-600">{{ errors.email }}</p>
-        </div>
+      <div class="relative z-10 max-w-md">
+        <h2 class="text-3xl font-semibold leading-tight">
+          Organiza proyectos, asigna tareas y sigue el avance de tu equipo.
+        </h2>
+        <p class="mt-4 text-brand-200">
+          Tableros por estado, prioridades y registro de actividad en un solo lugar.
+        </p>
+      </div>
 
-        <!-- Contraseña -->
-        <div>
-          <label for="password" class="mb-1 block text-sm font-medium text-slate-700">
-            Contraseña
-          </label>
-          <input
-            id="password"
-            v-model="form.password"
-            type="password"
-            autocomplete="current-password"
-            placeholder="••••••••"
-            class="w-full rounded-lg border px-3 py-2 outline-none focus:ring-2 focus:ring-indigo-500"
-            :class="errors.password ? 'border-red-500' : 'border-slate-300'"
-          />
-          <p v-if="errors.password" class="mt-1 text-sm text-red-600">{{ errors.password }}</p>
-        </div>
+      <p class="relative z-10 text-sm text-brand-300">© 2026 Gestión de Equipos</p>
 
-        <button
-          type="submit"
-          class="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
-          :disabled="loading"
+      <!-- Decoración: círculos difuminados de fondo -->
+      <div class="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-brand-600/30 blur-3xl" />
+      <div class="absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-brand-500/20 blur-3xl" />
+    </section>
+
+    <!-- ── Formulario ── -->
+    <section class="flex items-center justify-center px-6 py-12">
+      <div class="w-full max-w-sm">
+        <!-- Logo solo en móvil (en escritorio ya está en el panel) -->
+        <div
+          class="mb-8 flex h-10 w-10 items-center justify-center rounded-lg bg-brand-600 font-bold text-white lg:hidden"
         >
-          <!-- Spinner mientras carga -->
-          <span
-            v-if="loading"
-            class="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+          GE
+        </div>
+
+        <h1 class="text-2xl font-semibold text-slate-900 dark:text-white">Iniciar sesión</h1>
+        <p class="mt-1 text-sm text-slate-500">Ingresa con tu correo y contraseña.</p>
+
+        <BaseAlert v-if="generalError" variant="error" class="mt-6">{{ generalError }}</BaseAlert>
+
+        <form class="mt-6 space-y-5" novalidate @submit.prevent="handleSubmit">
+          <BaseInput
+            v-model="form.email"
+            label="Correo"
+            type="email"
+            placeholder="nombre@correo.com"
+            autocomplete="email"
+            :error="errors.email"
           />
-          {{ loading ? 'Ingresando…' : 'Iniciar sesión' }}
-        </button>
-      </form>
-    </div>
+
+          <BaseInput
+            v-model="form.password"
+            label="Contraseña"
+            type="password"
+            placeholder="••••••••"
+            autocomplete="current-password"
+            :error="errors.password"
+          />
+
+          <BaseButton type="submit" block :loading="loading">
+            {{ loading ? 'Ingresando…' : 'Iniciar sesión' }}
+          </BaseButton>
+        </form>
+
+        <!-- Ayuda para quien evalúe la prueba -->
+        <div
+          class="mt-8 rounded-lg border border-dashed border-slate-300 p-4 text-xs text-slate-500 dark:border-slate-700"
+        >
+          <p class="font-medium text-slate-600 dark:text-slate-400">Usuarios de prueba</p>
+          <p class="mt-1">Admin: admin@correo.com</p>
+          <p>Miembro: eduar@correo.com</p>
+          <p>Contraseña: password</p>
+        </div>
+      </div>
+    </section>
   </main>
 </template>
