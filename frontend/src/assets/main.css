@@ -1,0 +1,6 @@
+
+/* Carga todas las clases de Tailwind */
+@import "tailwindcss";
+
+/* Dark mode manual: se activa cuando <html> tiene la clase "dark" (lo usaremos en el bonus) */
+@custom-variant dark (&:where(.dark, .dark *));
