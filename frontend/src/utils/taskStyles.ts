@@ -4,6 +4,20 @@ import { PROJECT_STATUSES, TASK_PRIORITIES, TASK_STATUSES } from '@/types'
 /** Colores disponibles para etiquetas y tarjetas. */
 export type ColorName = 'slate' | 'blue' | 'amber' | 'emerald' | 'red'
 
+
+
+/**
+ * Son los tonos 400/500 de Tailwind, para que los gráficos combinen con las etiquetas.
+ */
+export const CHART_COLORS: Record<ColorName, string> = {
+  slate: '#94a3b8',
+  blue: '#3b82f6',
+  amber: '#f59e0b',
+  emerald: '#10b981',
+  red: '#ef4444',
+}
+
+
 // ── Textos en español ──
 export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
   pendiente: 'Pendiente',

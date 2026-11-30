@@ -8,6 +8,7 @@ use App\Http\Resources\TaskResource;
 use App\Models\Task;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use App\Enums\TaskPriority;
 
 class DashboardController extends Controller
 {
@@ -38,6 +39,22 @@ class DashboardController extends Controller
             'count' => (int) ($countsByStatus[$status->value] ?? 0),
         ]);
 
+        // Conteo por prioridad (para el gráfico de barras). Solo tareas sin completar:
+        //     muestra cuánto trabajo pendiente hay de cada prioridad.
+        $countsByPriority = Task::visibleTo($user)
+            ->where('status', '!=', TaskStatus::Completada->value)
+            ->toBase()
+            ->selectRaw('priority, COUNT(*) as total')
+            ->groupBy('priority')
+            ->pluck('total', 'priority');
+
+        $byPriority = collect(TaskPriority::cases())->map(fn (TaskPriority $priority) => [
+            'priority' => $priority->value,
+            'label' => $priority->label(),
+            'count' => (int) ($countsByPriority[$priority->value] ?? 0),
+        ]);
+
+
         // 2) Vencidas: con fecha límite pasada y sin completar
         $overdue = Task::visibleTo($user)
             ->whereDate('due_date', '<', today())
@@ -58,6 +75,7 @@ class DashboardController extends Controller
                 'total' => $byStatus->sum('count'),
                 'overdue' => $overdue,
                 'by_status' => $byStatus->values(),
+                'by_priority' => $byPriority->values(),
                 'upcoming' => TaskResource::collection($upcoming),
             ],
         ]);

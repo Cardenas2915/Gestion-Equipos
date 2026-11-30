@@ -180,5 +180,13 @@ export interface DashboardStats {
   total: number
   overdue: number
   by_status: StatusCount[]
+  by_priority: PriorityCount[]
   upcoming: Task[]
+}
+
+/** Cantidad de tareas SIN completar de una prioridad. */
+export interface PriorityCount {
+  priority: TaskPriority
+  label: string
+  count: number
 }

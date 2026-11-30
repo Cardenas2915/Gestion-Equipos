@@ -13,6 +13,8 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseTable from '@/components/ui/BaseTable.vue'
 import StatCard from '@/components/dashboard/StatCard.vue'
 import { dueLabel, daysUntil, formatDate } from '@/utils/dates'
+import StatusChart from '@/components/dashboard/StatusChart.vue'
+import PriorityChart from '@/components/dashboard/PriorityChart.vue'
 import {
     TASK_PRIORITY_COLORS,
     TASK_STATUS_COLORS,
@@ -198,5 +200,24 @@ onMounted(loadStats)
                 </BaseTable>
             </section>
         </div>
+                <!-- Gráficos (Chart.js) -->
+        <div class="grid gap-6 lg:grid-cols-2">
+            <section
+                class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Tareas por estado</h3>
+                <p class="mb-4 text-xs text-slate-500">Distribución de todas las tareas</p>
+                <div v-if="loading" class="mx-auto h-64 w-64 animate-pulse rounded-full bg-slate-100 dark:bg-slate-800" />
+                <StatusChart v-else-if="stats" :items="stats.by_status" />
+            </section>
+
+            <section
+                class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <h3 class="text-sm font-semibold text-slate-900 dark:text-white">Pendientes por prioridad</h3>
+                <p class="mb-4 text-xs text-slate-500">Tareas sin completar</p>
+                <div v-if="loading" class="h-64 animate-pulse rounded-lg bg-slate-100 dark:bg-slate-800" />
+                <PriorityChart v-else-if="stats" :items="stats.by_priority" />
+            </section>
+        </div>
+
     </div>
 </template>
