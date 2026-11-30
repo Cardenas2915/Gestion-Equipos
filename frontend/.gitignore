@@ -37,3 +37,8 @@ __screenshots__/
 
 # Vite
 *.timestamp-*-*.mjs
+
+# Variables de entorno locales (se sube solo .env.example)
+.env
+.env.local
+.env.*.local
