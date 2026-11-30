@@ -27,7 +27,7 @@ class TaskController extends Controller
         $user = $request->user();
         $filters = $request->validated();
 
-        $tasks = Task::query()
+                $tasks = Task::visibleTo($user)
             ->with(['project', 'assignee'])   // evita N+1
             ->withCount('comments')
 

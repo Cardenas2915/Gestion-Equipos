@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\TaskPriority;
 use App\Enums\TaskStatus;
 use Database\Factories\TaskFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -66,5 +67,16 @@ class Task extends Model
     public function activityLogs(): HasMany
     {
         return $this->hasMany(ActivityLog::class)->latest('created_at');
+    }
+
+    /**
+     * Scope: tareas que el usuario puede ver.
+     * Admin: todas. Member: solo las asignadas a él.
+     */
+    public function scopeVisibleTo(Builder $query, User $user): Builder
+    {
+        return $user->isAdmin()
+            ? $query
+            : $query->where('assigned_to', $user->id);
     }
 }

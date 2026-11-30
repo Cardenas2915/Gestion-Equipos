@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\ProjectController;
 use App\Http\Controllers\Api\TaskController;
 use App\Http\Controllers\Api\CommentController;
+use App\Http\Controllers\Api\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -45,4 +46,7 @@ Route::middleware('auth:api')->group(function () {
     // Comentarios de una tarea
     Route::get('tasks/{task}/comments', [CommentController::class, 'index']);
     Route::post('tasks/{task}/comments', [CommentController::class, 'store']);
+
+        // Resumen del dashboard (contadores y próximas a vencer)
+    Route::get('dashboard', DashboardController::class);
 });
