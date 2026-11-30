@@ -26,9 +26,9 @@ class TaskResource extends JsonResource
             'due_date' => $this->due_date?->toDateString(),        // '2026-12-05'
             'completed_at' => $this->completed_at?->toIso8601String(),
 
-            // Vencida = tiene fecha límite, ya pasó y no está completada
+            // Vencida = la fecha límite es ANTERIOR a hoy (si vence hoy, aún no está vencida)
             'is_overdue' => $this->due_date !== null
-                && $this->due_date->isPast()
+                && $this->due_date->lt(today())
                 && $this->status !== TaskStatus::Completada,
 
             'project' => ProjectResource::make($this->whenLoaded('project')),

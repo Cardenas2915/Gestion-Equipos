@@ -16,7 +16,10 @@ const props = defineProps<{
     updating?: boolean // true mientras se guarda el cambio de estado
 }>()
 
-const emit = defineEmits<{ move: [status: TaskStatus] }>()
+const emit = defineEmits<{
+    move: [status: TaskStatus]
+    open: [] // clic en la tarjeta → abrir el detalle
+}>()
 
 /**
  * Iniciales del responsable. "Usuario Eduar" → "UE".
@@ -46,7 +49,7 @@ function onSelect(event: Event): void {
 <template>
     <article
         class="rounded-lg border border-slate-200 bg-white p-3 shadow-sm transition hover:border-brand-300 hover:shadow-md dark:border-slate-700 dark:bg-slate-800"
-        :class="updating ? 'opacity-60' : 'cursor-grab active:cursor-grabbing'">
+        :class="updating ? 'opacity-60' : 'cursor-grab active:cursor-grabbing'" @click="emit('open')">
         <!-- Prioridad + spinner mientras se guarda -->
         <div class="mb-2 flex items-center justify-between gap-2">
             <BaseBadge :color="TASK_PRIORITY_COLORS[task.priority]">{{ task.priority_label }}</BaseBadge>
@@ -80,7 +83,7 @@ function onSelect(event: Event): void {
         <!-- Mover a… (alternativa al arrastre). draggable="false" evita que el select arrastre la tarjeta -->
         <select
             class="mt-3 w-full rounded-md border border-slate-200 bg-slate-50 px-2 py-1 text-xs text-slate-600 outline-none focus:border-brand-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
-            :disabled="updating" draggable="false" aria-label="Mover tarea a otro estado" @change="onSelect">
+            :disabled="updating" draggable="false" aria-label="Mover tarea a otro estado" @click.stop @change="onSelect">
             <option value="">Mover a…</option>
             <option v-for="status in nextStatuses" :key="status" :value="status">
                 {{ TASK_STATUS_LABELS[status] }}

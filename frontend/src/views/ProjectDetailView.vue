@@ -5,7 +5,7 @@
  */
 import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { ArrowLeft, Search } from 'lucide-vue-next'
+import { ArrowLeft, Plus, Search } from 'lucide-vue-next'
 import { getProject } from '@/services/projects'
 import { changeTaskStatus, listTasks } from '@/services/tasks'
 import { getErrorMessage } from '@/services/errors'
@@ -23,6 +23,7 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseInput from '@/components/ui/BaseInput.vue'
 import BaseSelect from '@/components/ui/BaseSelect.vue'
 import KanbanBoard from '@/components/tasks/KanbanBoard.vue'
+import TaskModal from '@/components/tasks/TaskModal.vue'
 import type { Project, Task, TaskPriority, TaskStatus } from '@/types'
 
 const route = useRoute()
@@ -124,6 +125,49 @@ async function moveTask(task: Task, newStatus: TaskStatus): Promise<void> {
     }
 }
 
+// ── Modal de tarea ──
+const modalOpen = ref(false)
+const selectedTask = ref<Task | null>(null) // null = crear
+
+/** Abre el modal vacío para crear una tarea. */
+function openCreate(): void {
+    selectedTask.value = null
+    modalOpen.value = true
+}
+
+/** Clic en una tarjeta → abre el modal con esa tarea. */
+function openTask(task: Task): void {
+    selectedTask.value = task
+    modalOpen.value = true
+}
+
+/**
+ * Al guardar en el modal: si la tarea ya estaba, se reemplaza; si es nueva, se agrega.
+ */
+function onTaskSaved(saved: Task): void {
+    const exists = tasks.value.some((task) => task.id === saved.id)
+    tasks.value = exists ? tasks.value.map((t) => (t.id === saved.id ? saved : t)) : [saved, ...tasks.value]
+    modalOpen.value = false
+}
+
+/** Al eliminar en el modal: quitamos la tarjeta del tablero. */
+function onTaskDeleted(taskId: number): void {
+    tasks.value = tasks.value.filter((task) => task.id !== taskId)
+    modalOpen.value = false
+}
+
+/**
+ * Al comentar: sumamos 1 al contador de la tarjeta (y del modal) sin recargar.
+ */
+function onCommented(taskId: number): void {
+    tasks.value = tasks.value.map((task) =>
+        task.id === taskId ? { ...task, comments_count: (task.comments_count ?? 0) + 1 } : task,
+    )
+    if (selectedTask.value?.id === taskId) {
+        selectedTask.value = tasks.value.find((task) => task.id === taskId) ?? null
+    }
+}
+
 onMounted(fetchData)
 </script>
 
@@ -155,6 +199,12 @@ onMounted(fetchData)
                 <div class="flex flex-wrap items-center gap-3">
                     <h2 class="text-xl font-semibold text-slate-900 dark:text-white">{{ project.name }}</h2>
                     <BaseBadge :color="PROJECT_STATUS_COLORS[project.status]">{{ project.status_label }}</BaseBadge>
+
+                    <!-- El backend solo permite crear tareas en proyectos activos -->
+                    <BaseButton class="ml-auto" :disabled="project.status !== 'activo'"
+                        :title="project.status !== 'activo' ? 'El proyecto está archivado' : ''" @click="openCreate">
+                        <Plus class="h-4 w-4" /> Nueva tarea
+                    </BaseButton>
                 </div>
                 <p class="mt-1 text-sm text-slate-500">{{ project.description ?? 'Sin descripción' }}</p>
 
@@ -186,7 +236,11 @@ onMounted(fetchData)
             </div>
 
             <!-- Tablero -->
-            <KanbanBoard :tasks="filteredTasks" :updating-ids="updatingIds" @move="moveTask" />
+            <KanbanBoard :tasks="filteredTasks" :updating-ids="updatingIds" @move="moveTask" @open="openTask" />
+
+            <!-- Modal de tarea (crear / ver / editar / comentar / actividad) -->
+            <TaskModal :open="modalOpen" :task="selectedTask" :project-id="project.id" @close="modalOpen = false"
+                @saved="onTaskSaved" @deleted="onTaskDeleted" @commented="onCommented" />
         </template>
     </div>
 </template>

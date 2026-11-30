@@ -77,6 +77,18 @@ export interface Comment {
   updated_at: string
 }
 
+/** Registro del historial de una tarea (ActivityLogResource). */
+export interface ActivityLog {
+  id: number
+  action: string // 'status_changed'
+  old_status: TaskStatus | null // null = la tarea se creó
+  old_status_label: string | null
+  new_status: TaskStatus
+  new_status_label: string
+  user?: User | null // null = cambio hecho por el sistema
+  created_at: string
+}
+
 // ── Respuestas de la API ────────────────────────────────────────────────
 
 /** Respuesta del login y del refresh. */

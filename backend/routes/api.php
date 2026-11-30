@@ -37,6 +37,9 @@ Route::middleware('auth:api')->group(function () {
     Route::middleware('role:admin')->group(function () {
         // CRUD completo de proyectos: index, store, show, update, destroy
         Route::apiResource('projects', ProjectController::class);
+
+        // Lista de usuarios
+        Route::get('users', [UserController::class, 'index']);
     });
 
     // Tareas: admin y member. Los permisos los controla TaskPolicy.

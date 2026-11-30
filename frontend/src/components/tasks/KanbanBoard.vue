@@ -13,7 +13,10 @@ const props = defineProps<{
     updatingIds: Set<number> // ids de las tareas que se están guardando
 }>()
 
-const emit = defineEmits<{ move: [task: Task, status: TaskStatus] }>()
+const emit = defineEmits<{
+  move: [task: Task, status: TaskStatus]
+  open: [task: Task] // clic en una tarjeta
+}>()
 
 // Tarea que se está arrastrando y columna que tiene el mouse encima
 const draggingTask = ref<Task | null>(null)
@@ -126,7 +129,7 @@ function dropZoneClass(status: TaskStatus): string {
             <div class="flex min-h-32 flex-1 flex-col gap-2 p-3 pt-1">
                 <TaskCard v-for="task in column.tasks" :key="task.id" :task="task" :updating="updatingIds.has(task.id)"
                     :draggable="!updatingIds.has(task.id)" @dragstart="onDragStart($event, task)" @dragend="onDragEnd"
-                    @move="(status) => emit('move', task, status)" />
+                    @move="(status) => emit('move', task, status) " @open="emit('open', task)" />
 
                 <p v-if="column.tasks.length === 0"
                     class="rounded-lg border-2 border-dashed border-slate-200 py-6 text-center text-xs text-slate-400 dark:border-slate-700">
