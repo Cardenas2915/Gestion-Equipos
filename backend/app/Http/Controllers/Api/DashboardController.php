@@ -25,8 +25,6 @@ class DashboardController extends Controller
         $user = $request->user();
 
         // 1) Conteo por estado en UNA consulta:
-        //    SELECT status, COUNT(*) FROM tasks GROUP BY status
-        //    Resultado: ['pendiente' => 3, 'en_progreso' => 2, ...]
         $countsByStatus = Task::visibleTo($user)
             ->toBase()
             ->selectRaw('status, COUNT(*) as total')
