@@ -6,7 +6,6 @@
  * Clic en una fila → abre el modal de la tarea. "Mover a…" cambia el estado sin abrirlo.
  */
 import { computed, onMounted, ref, watch } from 'vue'
-import { LoaderCircle, Search } from 'lucide-vue-next'
 import { listProjects } from '@/services/projects'
 import { changeTaskStatus, listTasks } from '@/services/tasks'
 import { listUsers } from '@/services/users'
@@ -15,6 +14,8 @@ import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
 import { useDebouncedRef } from '@/composables/useDebouncedRef'
 import { dueLabel } from '@/utils/dates'
+import { FileSpreadsheet, FileText, LoaderCircle, Search } from 'lucide-vue-next'
+import { exportTasksToCsv, exportTasksToExcel, fetchAllTasks } from '@/utils/exportTasks'
 import {
     TASK_PRIORITY_COLORS,
     TASK_PRIORITY_OPTIONS,
@@ -88,21 +89,27 @@ let lastRequestId = 0 // protege contra respuestas que llegan desordenadas
 /**
  * Pide la página actual de tareas con los filtros aplicados.
  */
+/**
+ * Filtros activos en el formato que espera la API (lo usan el listado y la exportación).
+ */
+const activeFilters = computed(() => ({
+    search: debouncedSearch.value.trim() || undefined,
+    status: statusFilter.value ?? undefined,
+    priority: priorityFilter.value ?? undefined,
+    project_id: projectFilter.value ?? undefined,
+    assigned_to: assigneeFilter.value ?? undefined,
+}))
+
+/**
+ * Pide la página actual de tareas con los filtros aplicados.
+ */
 async function fetchTasks(): Promise<void> {
     const requestId = ++lastRequestId
     loading.value = true
     error.value = ''
 
     try {
-        const data = await listTasks({
-            search: debouncedSearch.value.trim() || undefined,
-            status: statusFilter.value ?? undefined,
-            priority: priorityFilter.value ?? undefined,
-            project_id: projectFilter.value ?? undefined,
-            assigned_to: assigneeFilter.value ?? undefined,
-            page: page.value,
-            per_page: 10,
-        })
+        const data = await listTasks({ ...activeFilters.value, page: page.value, per_page: 10 })
 
         if (requestId !== lastRequestId) return
 
@@ -209,6 +216,34 @@ function onCommented(taskId: number): void {
     }
 }
 
+// ── Exportar ──
+const exporting = ref<'csv' | 'xlsx' | null>(null) // qué formato se está generando
+
+/**
+ * Exporta TODAS las tareas que cumplen los filtros 
+ */
+async function exportTasks(format: 'csv' | 'xlsx'): Promise<void> {
+    exporting.value = format
+    try {
+        const all = await fetchAllTasks(activeFilters.value)
+
+        if (all.length === 0) {
+            toast.info('No hay tareas para exportar con los filtros actuales.')
+            return
+        }
+
+        if (format === 'csv') exportTasksToCsv(all)
+        else await exportTasksToExcel(all)
+
+        toast.success(`Se exportaron ${all.length} tareas.`)
+    } catch (e) {
+        toast.error(getErrorMessage(e))
+    } finally {
+        exporting.value = null
+    }
+}
+
+
 onMounted(() => {
     fetchTasks()
     if (auth.isAdmin) loadAdminOptions()
@@ -218,17 +253,31 @@ onMounted(() => {
 <template>
     <div class="space-y-5">
         <!-- Encabezado -->
-        <div>
-            <h2 class="text-xl font-semibold text-slate-900 dark:text-white">
-                {{ auth.isAdmin ? 'Todas las tareas' : 'Mis tareas' }}
-            </h2>
-            <p class="text-sm text-slate-500">
-                {{
-                    auth.isAdmin
-                        ? 'Tareas de todos los proyectos. Haz clic en una para ver el detalle.'
-                        : 'Tareas asignadas a ti. Haz clic en una para ver el detalle o comentar.'
-                }}
-            </p>
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h2 class="text-xl font-semibold text-slate-900 dark:text-white">
+                    {{ auth.isAdmin ? 'Todas las tareas' : 'Mis tareas' }}
+                </h2>
+                <p class="text-sm text-slate-500">
+                    {{
+                        auth.isAdmin
+                            ? 'Tareas de todos los proyectos. Haz clic en una para ver el detalle.'
+                            : 'Tareas asignadas a ti. Haz clic en una para ver el detalle o comentar.'
+                    }}
+                </p>
+            </div>
+
+            <!-- Exportar (respeta los filtros aplicados) -->
+            <div class="flex gap-2">
+                <BaseButton variant="secondary" size="sm" :loading="exporting === 'csv'" :disabled="exporting !== null"
+                    @click="exportTasks('csv')">
+                    <FileText class="h-4 w-4" /> CSV
+                </BaseButton>
+                <BaseButton variant="secondary" size="sm" :loading="exporting === 'xlsx'" :disabled="exporting !== null"
+                    @click="exportTasks('xlsx')">
+                    <FileSpreadsheet class="h-4 w-4" /> Excel
+                </BaseButton>
+            </div>
         </div>
 
         <!-- Filtros -->

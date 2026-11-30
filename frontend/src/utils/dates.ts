@@ -2,7 +2,7 @@
  * Convierte '2026-12-05' en una fecha LOCAL.
  * (new Date('2026-12-05') la toma en UTC y en Colombia mostraría el día anterior)
  */
-function parseDate(date: string): Date {
+export function parseDate(date: string): Date {
   const [year = 0, month = 1, day = 1] = date.slice(0, 10).split('-').map(Number)
   return new Date(year, month - 1, day)
 }
