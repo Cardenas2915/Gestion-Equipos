@@ -27,12 +27,9 @@ class TaskController extends Controller
         $user = $request->user();
         $filters = $request->validated();
 
-                $tasks = Task::visibleTo($user)
+        $tasks = Task::visibleTo($user)
             ->with(['project', 'assignee'])   // evita N+1
             ->withCount('comments')
-
-            // Regla de negocio: el member solo ve sus tareas
-            ->when(! $user->isAdmin(), fn ($q) => $q->where('assigned_to', $user->id))
 
             // Filtros opcionales (solo se aplican si vienen en la URL)
             ->when($filters['status'] ?? null, fn ($q, $v) => $q->where('status', $v))

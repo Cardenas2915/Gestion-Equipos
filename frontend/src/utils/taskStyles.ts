@@ -1,0 +1,46 @@
+import type { SelectOption, TaskPriority, TaskStatus } from '@/types'
+import { TASK_PRIORITIES, TASK_STATUSES } from '@/types'
+
+/** Colores disponibles para etiquetas y tarjetas. */
+export type ColorName = 'slate' | 'blue' | 'amber' | 'emerald' | 'red'
+
+// ── Textos en español ──
+export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
+  pendiente: 'Pendiente',
+  en_progreso: 'En progreso',
+  en_revision: 'En revisión',
+  completada: 'Completada',
+}
+
+export const TASK_PRIORITY_LABELS: Record<TaskPriority, string> = {
+  baja: 'Baja',
+  media: 'Media',
+  alta: 'Alta',
+  critica: 'Crítica',
+}
+
+// ── Color de cada uno ──
+export const TASK_STATUS_COLORS: Record<TaskStatus, ColorName> = {
+  pendiente: 'slate',
+  en_progreso: 'blue',
+  en_revision: 'amber',
+  completada: 'emerald',
+}
+
+export const TASK_PRIORITY_COLORS: Record<TaskPriority, ColorName> = {
+  baja: 'slate',
+  media: 'blue',
+  alta: 'amber',
+  critica: 'red',
+}
+
+// ── Opciones listas para BaseSelect (filtros y formularios) ──
+export const TASK_STATUS_OPTIONS: SelectOption[] = TASK_STATUSES.map((value) => ({
+  value,
+  label: TASK_STATUS_LABELS[value],
+}))
+
+export const TASK_PRIORITY_OPTIONS: SelectOption[] = TASK_PRIORITIES.map((value) => ({
+  value,
+  label: TASK_PRIORITY_LABELS[value],
+}))
