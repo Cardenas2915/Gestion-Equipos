@@ -11,6 +11,7 @@ import type {
 
 /** Filtros que acepta GET /api/tasks. */
 export interface TaskFilters {
+    search?: string 
     status?: TaskStatus
     priority?: TaskPriority
     project_id?: number

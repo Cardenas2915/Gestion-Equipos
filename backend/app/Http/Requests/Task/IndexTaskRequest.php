@@ -26,6 +26,7 @@ class IndexTaskRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'search' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', Rule::enum(TaskStatus::class)],
             'priority' => ['nullable', Rule::enum(TaskPriority::class)],
             'project_id' => ['nullable', 'integer'],
@@ -40,6 +41,7 @@ class IndexTaskRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'search.max' => 'La búsqueda no puede superar los 100 caracteres.',
             'status.enum' => 'El estado debe ser: pendiente, en_progreso, en_revision o completada.',
             'priority.enum' => 'La prioridad debe ser: baja, media, alta o critica.',
             'project_id.integer' => 'El proyecto debe ser un id numérico.',

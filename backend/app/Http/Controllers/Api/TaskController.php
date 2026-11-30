@@ -32,6 +32,11 @@ class TaskController extends Controller
             ->withCount('comments')
 
             // Filtros opcionales (solo se aplican si vienen en la URL)
+                        // search: busca el texto en el título o en la descripción
+            ->when($filters['search'] ?? null, fn ($q, $v) => $q->where(
+                fn ($sub) => $sub->where('title', 'like', "%{$v}%")
+                    ->orWhere('description', 'like', "%{$v}%")
+            ))
             ->when($filters['status'] ?? null, fn ($q, $v) => $q->where('status', $v))
             ->when($filters['priority'] ?? null, fn ($q, $v) => $q->where('priority', $v))
             ->when($filters['project_id'] ?? null, fn ($q, $v) => $q->where('project_id', $v))

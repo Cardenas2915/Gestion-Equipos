@@ -24,7 +24,18 @@
 
 /* Estilos base de toda la página */
 @layer base {
+  /* color-scheme: el navegador también pinta oscuros sus controles nativos
+     (calendario del input date, scrollbars, flechas de los select) */
+  :root {
+    color-scheme: light;
+  }
+  .dark {
+    color-scheme: dark;
+  }
+
+
   body {
     @apply bg-slate-50 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-100;
   }
+
 }

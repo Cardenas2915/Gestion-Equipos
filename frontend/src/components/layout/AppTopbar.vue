@@ -6,6 +6,7 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { Menu } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth'
+import ThemeToggle from '@/components/ui/ThemeToggle.vue'
 
 const emit = defineEmits<{ toggleSidebar: [] }>()
 
@@ -41,6 +42,8 @@ const initials = computed(() =>
 
         <!-- Usuario conectado -->
         <div class="ml-auto flex items-center gap-3">
+                        <!-- Modo claro / oscuro -->
+            <ThemeToggle />
             <div class="hidden text-right sm:block">
                 <p class="text-sm font-medium text-slate-900 dark:text-white">{{ auth.user?.name }}</p>
                 <p class="text-xs text-slate-500">{{ auth.user?.role_label }}</p>
