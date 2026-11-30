@@ -1,34 +1,59 @@
-
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
-// Le decimos a TypeScript qué etiquetas (meta) pueden tener las rutas
 declare module 'vue-router' {
   interface RouteMeta {
     requiresAuth?: boolean // solo usuarios con sesión
-    guestOnly?: boolean // solo usuarios SIN sesión (ej: login)
+      guestOnly?: boolean // solo usuarios SIN sesión (login)
+      adminOnly?: boolean // solo administradores
+      title?: string // título de la página (barra superior y pestaña)
   }
 }
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
-    {
-      path: '/',
-      redirect: '/dashboard',
-    },
+      // ── Pantalla completa, sin layout ──
     {
       path: '/login',
       name: 'login',
       component: () => import('@/views/LoginView.vue'),
-      meta: { guestOnly: true },
+          meta: { guestOnly: true, title: 'Iniciar sesión' },
     },
+
+      // ── Rutas internas: se pintan DENTRO de AppLayout ──
     {
-      path: '/dashboard',
-      name: 'dashboard',
-      component: () => import('@/views/DashboardView.vue'),
-      meta: { requiresAuth: true },
-    },
+        path: '/',
+        component: () => import('@/layouts/AppLayout.vue'),
+        meta: { requiresAuth: true },
+        children: [
+            {
+                path: '',
+                redirect: { name: 'dashboard' }
+            },
+            {
+                path: 'dashboard',
+                name: 'dashboard',
+                component: () => import('@/views/DashboardView.vue'),
+                meta: { title: 'Dashboard' },
+            },
+            {
+                path: 'projects',
+                name: 'projects',
+                component: () => import('@/views/ProjectsView.vue'),
+                meta: { title: 'Proyectos', adminOnly: true },
+            },
+            {
+                path: 'tasks',
+                name: 'tasks',
+                component: () => import('@/views/TasksView.vue'),
+                meta: { title: 'Tareas' },
+            },
+          ],
+      },
+
+      // ── Cualquier URL que no exista → dashboard ──
+      { path: '/:pathMatch(.*)*', redirect: { name: 'dashboard' } },
   ],
 })
 
@@ -48,7 +73,7 @@ router.beforeEach(async (to) => {
     }
   }
 
-  // Página privada sin sesión → al login, recordando a dónde quería ir
+  // Página privada sin sesión → al login
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
     return { name: 'login', query: { redirect: to.fullPath } }
   }
@@ -57,6 +82,18 @@ router.beforeEach(async (to) => {
   if (to.meta.guestOnly && auth.isAuthenticated) {
     return { name: 'dashboard' }
   }
+
+    // Página de admin y el usuario no lo es → al dashboard
+    if (to.meta.adminOnly && !auth.isAdmin) {
+        return { name: 'dashboard' }
+    }
+})
+
+/**
+ * Después de cada navegación: actualiza el título de la pestaña del navegador.
+ */
+router.afterEach((to) => {
+    document.title = to.meta.title ? `${to.meta.title} · Gestión de Equipos` : 'Gestión de Equipos'
 })
 
 export default router
