@@ -1,5 +1,5 @@
-import type { SelectOption, TaskPriority, TaskStatus } from '@/types'
-import { TASK_PRIORITIES, TASK_STATUSES } from '@/types'
+import type { ProjectStatus, SelectOption, TaskPriority, TaskStatus } from '@/types'
+import { PROJECT_STATUSES, TASK_PRIORITIES, TASK_STATUSES } from '@/types'
 
 /** Colores disponibles para etiquetas y tarjetas. */
 export type ColorName = 'slate' | 'blue' | 'amber' | 'emerald' | 'red'
@@ -35,12 +35,28 @@ export const TASK_PRIORITY_COLORS: Record<TaskPriority, ColorName> = {
 }
 
 // ── Opciones listas para BaseSelect (filtros y formularios) ──
-export const TASK_STATUS_OPTIONS: SelectOption[] = TASK_STATUSES.map((value) => ({
+export const TASK_STATUS_OPTIONS: SelectOption<TaskStatus>[] = TASK_STATUSES.map((value) => ({
   value,
   label: TASK_STATUS_LABELS[value],
 }))
 
-export const TASK_PRIORITY_OPTIONS: SelectOption[] = TASK_PRIORITIES.map((value) => ({
+export const TASK_PRIORITY_OPTIONS: SelectOption<TaskPriority>[] = TASK_PRIORITIES.map((value) => ({
   value,
   label: TASK_PRIORITY_LABELS[value],
+}))
+
+// ── Proyectos ──
+export const PROJECT_STATUS_LABELS: Record<ProjectStatus, string> = {
+  activo: 'Activo',
+  archivado: 'Archivado',
+}
+
+export const PROJECT_STATUS_COLORS: Record<ProjectStatus, ColorName> = {
+  activo: 'emerald',
+  archivado: 'slate',
+}
+
+export const PROJECT_STATUS_OPTIONS: SelectOption<ProjectStatus>[] = PROJECT_STATUSES.map((value) => ({
+  value,
+  label: PROJECT_STATUS_LABELS[value],
 }))

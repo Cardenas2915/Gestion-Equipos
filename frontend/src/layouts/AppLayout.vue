@@ -6,6 +6,7 @@ import { ref, watch } from 'vue'
 import { RouterView, useRoute } from 'vue-router'
 import AppSidebar from '@/components/layout/AppSidebar.vue'
 import AppTopbar from '@/components/layout/AppTopbar.vue'
+import ToastContainer from '@/components/ui/ToastContainer.vue'
 
 const sidebarOpen = ref(false) // solo se usa en móvil
 const route = useRoute()
@@ -31,5 +32,7 @@ watch(
         <RouterView />
       </main>
     </div>
+        <!-- Avisos globales (toasts) -->
+    <ToastContainer />
   </div>
 </template>

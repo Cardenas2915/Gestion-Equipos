@@ -49,6 +49,12 @@ const router = createRouter({
                 component: () => import('@/views/TasksView.vue'),
                 meta: { title: 'Tareas' },
             },
+                        {
+                path: 'projects/:id(\\d+)', // :id = parámetro de la URL; (\\d+) = solo números
+                name: 'project-detail',
+                component: () => import('@/views/ProjectDetailView.vue'),
+                meta: { title: 'Detalle del proyecto', adminOnly: true },
+            },
           ],
       },
 

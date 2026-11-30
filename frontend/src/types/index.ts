@@ -138,9 +138,12 @@ export interface TaskPayload {
 
 // ── Componentes de UI ───────────────────────────────────────────────────
 
-/** Opción de un <select>: lo que se guarda (value) y lo que se ve (label). */
-export interface SelectOption {
-  value: string | number
+/**
+ * Opción de un <select>: lo que se guarda (value) y lo que se ve (label).
+ * <T> permite decir exactamente qué valores admite: SelectOption<TaskStatus>
+ */
+export interface SelectOption<T extends string | number = string | number> {
+  value: T
   label: string
 }
 
