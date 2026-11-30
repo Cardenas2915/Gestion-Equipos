@@ -60,3 +60,19 @@ export const PROJECT_STATUS_OPTIONS: SelectOption<ProjectStatus>[] = PROJECT_STA
   value,
   label: PROJECT_STATUS_LABELS[value],
 }))
+
+
+// ── Flujo de estados  ──
+export const TASK_TRANSITIONS: Record<TaskStatus, TaskStatus[]> = {
+  pendiente: ['en_progreso'],
+  en_progreso: ['pendiente', 'en_revision'],
+  en_revision: ['en_progreso', 'completada'],
+  completada: ['en_progreso'],
+}
+
+/**
+ * pasar de un estado a otro (el backend lo vuelve a validar)
+ */
+export function canTransition(from: TaskStatus, to: TaskStatus): boolean {
+  return TASK_TRANSITIONS[from].includes(to)
+}
